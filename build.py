@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Builds rude-gifts.com from designs.json: home page (New Arrivals + all shirts),
+one page per shirt (/shirt/<slug>/), gift-guide pages (/gifts/<slug>/), sitemap.xml, robots.txt.
+Run: python3 build.py   (then commit and push)."""
+import json, re, os, html, shutil
+SITE = "https://rude-gifts.com"
+D = json.load(open("designs.json"))
+NEW_N = 12  # designs.json is newest first
+
+def slug(s):
+    s = s.lower().replace("&", "and").replace("*", "u").replace("'", "")
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:70]
+
+seen = {}
+for d in D:
+    s = slug(d["t"])
+    if s in seen:
+        seen[s] += 1; s = f"{s}-{seen[s]}"
+    else:
+        seen[s] = 1
+    d["s"] = s
+
+CAT_NAMES = {"rude": "Rude", "feral": "Feral", "absurd": "Absurd", "puns": "Puns & Dad Jokes", "sarcastic": "Sarcastic"}
+KW = lambda *w: (lambda d: any(re.search(x, d["a"], re.I) for x in w))
+GUIDES = [
+    ("rude-christmas-gifts", "Rude Christmas Gifts", "Funny rude Christmas t-shirts for people who are on the naughty list and proud of it.", KW(r"christmas|santa|festive|xmas")),
+    ("funny-gifts-for-him", "Funny Rude Gifts For Him", "Rude t-shirts for dads, husbands, brothers and mates with no filter.", KW(r"dad|bbq|grill|steak|meteorologist|balding|gym|fish|baiter|beard|grumpy|bastard|wiener|cocktail|liquor|whiskey")),
+    ("funny-cat-and-animal-gifts", "Funny Cat & Animal Gifts", "Feral raccoons, dramatic opossums, rude cats, pugs and medieval frogs.", KW(r"cat|raccoon|opossum|possum|pug|frog|goose|fox|wolf|bull|skunk|pig|bulldog|puffin|goat|seal|owl|parrot|dachshund|flamingo")),
+    ("feral-raccoon-gifts", "Feral Raccoon & Opossum Gifts", "Trash pandas and opossums with chaotic energy.", KW(r"raccoon|opossum|possum")),
+    ("sweary-gifts", "Sweary Gifts", "T-shirts that say what everyone else is thinking, with feeling.", KW(r"fuck|f\*ck|shit|asshole|piss|feck|bastard|merde|nique")),
+    ("bdsm-and-kinky-gifts", "BDSM & Kinky Gifts", "Adult t-shirts for the kinky. 18+ only.", lambda d: d["c"] == "adult"),
+]
+
+def amazon(d, uk=False):
+    return f"https://www.amazon.co.uk/dp/{d['uk']}" if uk and d.get("uk") else f"https://www.amazon.com/dp/{d['us']}"
+
+CSS = open("site.css").read()
+STORE_JS = """
+<script>
+let store="us";
+try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"",lang=(navigator.language||"").toLowerCase();
+ if(/^Europe\\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$/.test(tz)||lang==="en-gb")store="uk";}catch(e){}
+try{const s=localStorage.getItem("rg-store");if(s==="us"||s==="uk")store=s;}catch(e){}
+function setStore(s){store=s;try{localStorage.setItem("rg-store",s)}catch(e){}applyStore()}
+function applyStore(){
+ document.querySelectorAll("[data-us]").forEach(a=>{const uk=a.dataset.uk;a.href=store==="uk"&&uk?"https://www.amazon.co.uk/dp/"+uk:"https://www.amazon.com/dp/"+a.dataset.us;
+  const b=a.querySelector(".buy");if(b)b.textContent="Get it on Amazon"+(store==="uk"&&uk?" UK":"");});
+ const u=document.getElementById("s-us"),k=document.getElementById("s-uk");if(u){u.setAttribute("aria-pressed",store==="us");k.setAttribute("aria-pressed",store==="uk")}}
+document.addEventListener("DOMContentLoaded",()=>{const u=document.getElementById("s-us");if(u){u.onclick=()=>setStore("us");document.getElementById("s-uk").onclick=()=>setStore("uk")}applyStore()});
+</script>"""
+
+def page(title, desc, body, path, root="", extra_head=""):
+    canon = SITE + path
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
+<link rel="canonical" href="{canon}"><meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:url" content="{canon}">{extra_head}
+<link rel="icon" href="{root}favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<style>{CSS}</style></head><body>
+<header class="small"><a href="{root or './'}"><img src="{root}logo.png" alt="Rude Gifts" width="132" height="132"></a></header>
+{body}
+<footer>© Rude Gifts. Shirts are printed and sold by Amazon. Prices and stock are on Amazon.<br>
+<a href="https://www.instagram.com/rudegifts.official/">Instagram</a> · <a href="https://www.pinterest.com/rudegiftsofficial/">Pinterest</a><br>
+<span class="guides">{" · ".join(f'<a href="{root}gifts/{g[0]}/">{html.escape(g[1])}</a>' for g in GUIDES)}</span></footer>
+{STORE_JS}</body></html>"""
+
+def card(d, root):
+    return (f'<div class="card"><a href="{root}shirt/{d["s"]}/"><img loading="lazy" src="{root}{d["i"]}" alt="{html.escape(d["a"])} t-shirt" width="800" height="800"></a>'
+            f'<div class="body"><h2><a href="{root}shirt/{d["s"]}/">{html.escape(d["t"])}</a></h2>'
+            f'<a class="buyl" data-us="{d["us"]}" data-uk="{d.get("uk","")}" href="{amazon(d)}" target="_blank" rel="noopener nofollow"><span class="buy">Get it on Amazon</span></a></div></div>')
+
+STORE_BAR = '<div class="store">Shop on: <button id="s-us">Amazon.com</button><button id="s-uk">Amazon.co.uk</button></div>'
+
+FILTER_JS = r'''<script>
+let cat="all";const chips=document.querySelectorAll(".chip");
+function filt(){chips.forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===cat));document.querySelectorAll("#all .card").forEach(c=>c.hidden=!(cat==="all"||c.dataset.c===cat))}
+chips.forEach(b=>b.onclick=()=>{cat=b.dataset.k;filt()});filt();
+</script>'''
+# ---- home
+pub = [d for d in D if d["c"] != "adult"]
+chips = '<button class="chip" data-k="all">All</button>' + "".join(f'<button class="chip" data-k="{k}">{v}</button>' for k, v in CAT_NAMES.items())
+home_body = f"""
+<section class="hero"><h1>RUDE GIFTS</h1>
+<p class="tag">Funny shirts for people with no filter. Rude, feral, absurd and the odd terrible pun. Tap a shirt to get it on Amazon.</p>
+<div class="social"><a class="btn pink" href="https://www.instagram.com/rudegifts.official/" target="_blank" rel="noopener">Instagram @rudegifts.official</a>
+<a class="btn" href="https://www.pinterest.com/rudegiftsofficial/" target="_blank" rel="noopener">Pinterest</a></div></section>
+<main><h2 class="sec">New Arrivals</h2><div class="grid">{"".join(card(d,"") for d in pub[:NEW_N])}</div></main>
+<div class="band"><div class="chips" id="chips">{chips}</div>{STORE_BAR}</div>
+<main><h2 class="sec">All Shirts</h2><div class="grid" id="all">{"".join(card(d,"").replace('<div class="card">', f'<div class="card" data-c="{d["c"]}">',1) for d in pub)}</div>
+<h2 class="sec">Gift Guides</h2><div class="guidelist">{"".join(f'<a class="btn" href="gifts/{g[0]}/">{html.escape(g[1])}</a>' for g in GUIDES)}</div></main>
+"""
+home_body += FILTER_JS
+
+open("index.html", "w").write(page("Rude Gifts | Funny Rude T-Shirts For People With No Filter",
+    "Rude, feral and absurd funny t-shirts for people with no filter. Sweary slogans, feral raccoons, medieval frogs and dad jokes. New arrivals every week.",
+    home_body, "/", "", '<meta property="og:image" content="https://rude-gifts.com/logo.png">'))
+
+# ---- shirt pages
+shutil.rmtree("shirt", ignore_errors=True); shutil.rmtree("gifts", ignore_errors=True)
+for d in D:
+    os.makedirs(f"shirt/{d['s']}", exist_ok=True)
+    cat = "BDSM & Kinky (18+)" if d["c"] == "adult" else CAT_NAMES[d["c"]]
+    rel = [x for x in D if x["c"] == d["c"] and x is not d][:4]
+    body = f"""<main class="one"><div class="shirt"><img src="../../{d['i']}" alt="{html.escape(d['a'])} t-shirt" width="800" height="800">
+<div><p class="crumb"><a href="../../">Rude Gifts</a> · {html.escape(cat)}</p><h1 class="t">{html.escape(d['t'])}</h1>
+<p>{html.escape(d['a'])}. A {html.escape(cat.lower())} t-shirt from Rude Gifts, printed and shipped by Amazon.</p>
+<a class="btn pink" data-us="{d['us']}" data-uk="{d.get('uk','')}" href="{amazon(d)}" target="_blank" rel="noopener nofollow"><span class="buy">Get it on Amazon</span></a>
+{STORE_BAR}</div></div>
+<h2 class="sec">More like this</h2><div class="grid">{"".join(card(x,"../../") for x in rel)}</div></main>"""
+    img = f'<meta property="og:image" content="{SITE}/{d["i"]}">' + ('<meta name="robots" content="noindex">' if d["c"] == "adult" else "")
+    open(f"shirt/{d['s']}/index.html", "w").write(page(f"{d['t']} T-Shirt | Rude Gifts", f"{d['a']} funny t-shirt. Get it on Amazon.", body, f"/shirt/{d['s']}/", "../../", img))
+
+# ---- gift guides
+for gs, gt, gd, fn in GUIDES:
+    items = [d for d in D if fn(d) and (d["c"] != "adult" or gs == "bdsm-and-kinky-gifts")]
+    os.makedirs(f"gifts/{gs}", exist_ok=True)
+    warn = '<div class="warn">Adult designs. 18+ only.</div>' if gs == "bdsm-and-kinky-gifts" else ""
+    body = f"""<main><p class="crumb"><a href="../../">Rude Gifts</a> · Gift Guides</p><h1 class="t">{html.escape(gt)}</h1><p class="tag">{html.escape(gd)}</p>{warn}
+{STORE_BAR}<div class="grid">{"".join(card(d,"../../") for d in items)}</div></main>"""
+    extra = '<meta name="robots" content="noindex">' if gs == "bdsm-and-kinky-gifts" else ""
+    open(f"gifts/{gs}/index.html", "w").write(page(f"{gt} | Rude Gifts", gd, body, f"/gifts/{gs}/", "../../", extra))
+
+# ---- sitemap, robots
+urls = ["/"] + [f"/gifts/{g[0]}/" for g in GUIDES if g[0] != "bdsm-and-kinky-gifts"] + [f"/shirt/{d['s']}/" for d in D if d["c"] != "adult"]
+open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>\n")
+open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+print(len(D), "shirts,", len(GUIDES), "guides,", len(urls), "sitemap urls")
