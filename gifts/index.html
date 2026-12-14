@@ -89,8 +89,8 @@ header.small img{width:96px;height:96px;mix-blend-mode:multiply}
 
 <script>
 let store="us";
-try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"",lang=(navigator.language||"").toLowerCase();
- if(/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$/.test(tz)||lang==="en-gb")store="uk";}catch(e){}
+try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+ if(/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$/.test(tz))store="uk";}catch(e){}
 try{const s=localStorage.getItem("rg-store");if(s==="us"||s==="uk")store=s;}catch(e){}
 function setStore(s){store=s;try{localStorage.setItem("rg-store",s)}catch(e){}applyStore()}
 function applyStore(){
