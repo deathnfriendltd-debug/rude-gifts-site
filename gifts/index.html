@@ -66,9 +66,12 @@ header.small img{width:96px;height:96px;mix-blend-mode:multiply}
 .feed{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:935px;margin:0 auto}
 .feed img{width:100%;height:auto;display:block}
 .tile{display:block}
+
+.band a.chip{text-decoration:none;color:var(--ink)}
+.band a.chip[aria-pressed=true]{color:#fff}
 </style></head><body>
 <header class="small"><a href="../"><img src="../logo.png" alt="Rude Gifts" width="132" height="132"></a></header>
-<nav class="tabs"><a href="../" class="tab">Feed</a><a href="../new/" class="tab">New Arrivals</a><a href="../shop/" class="tab">Shop All</a><a href="../gifts/" class="tab on">Gift Guides</a></nav>
+<div class="band"><div class="chips"><a href="../" class="chip" data-p="/">Feed</a><a href="../new/" class="chip" data-p="/new/">New Arrivals</a><a href="../shop/" class="chip" data-p="/shop/">All</a><a href="../shop/#rude" class="chip" data-p="/shop/#rude">Rude</a><a href="../shop/#feral" class="chip" data-p="/shop/#feral">Feral</a><a href="../shop/#absurd" class="chip" data-p="/shop/#absurd">Absurd</a><a href="../shop/#puns" class="chip" data-p="/shop/#puns">Puns & Dad Jokes</a><a href="../shop/#sarcastic" class="chip" data-p="/shop/#sarcastic">Sarcastic</a><a href="../gifts/" class="chip" data-p="/gifts/">Gift Guides</a></div><div class="store">Shop on: <button id="s-us">Amazon.com</button><button id="s-uk">Amazon.co.uk</button></div></div>
 <main><h1 class="t">Gift Guides</h1><div class="guidelist"><a class="btn" href="rude-christmas-gifts/">Rude Christmas Gifts</a><a class="btn" href="funny-gifts-for-him/">Funny Rude Gifts For Him</a><a class="btn" href="funny-cat-and-animal-gifts/">Funny Cat &amp; Animal Gifts</a><a class="btn" href="feral-raccoon-gifts/">Feral Raccoon &amp; Opossum Gifts</a><a class="btn" href="sweary-gifts/">Sweary Gifts</a><a class="btn" href="bdsm-and-kinky-gifts/">BDSM &amp; Kinky Gifts</a></div></main>
 <footer>© Rude Gifts. Shirts are printed and sold by Amazon. Prices and stock are on Amazon.<br>
 <a href="https://www.instagram.com/rudegifts.official/">Instagram</a> · <a href="https://www.pinterest.com/rudegiftsofficial/">Pinterest</a><br>
@@ -84,5 +87,7 @@ function applyStore(){
  document.querySelectorAll("[data-us]").forEach(a=>{const uk=a.dataset.uk;a.href=store==="uk"&&uk?"https://www.amazon.co.uk/dp/"+uk:"https://www.amazon.com/dp/"+a.dataset.us;
   const b=a.querySelector(".buy");if(b)b.textContent="Get it on Amazon"+(store==="uk"&&uk?" UK":"");});
  const u=document.getElementById("s-us"),k=document.getElementById("s-uk");if(u){u.setAttribute("aria-pressed",store==="us");k.setAttribute("aria-pressed",store==="uk")}}
-document.addEventListener("DOMContentLoaded",()=>{const u=document.getElementById("s-us");if(u){u.onclick=()=>setStore("us");document.getElementById("s-uk").onclick=()=>setStore("uk")}applyStore()});
+function hl(){const P=location.pathname,h=location.hash;document.querySelectorAll(".band .chip").forEach(c=>{const p=c.dataset.p;let on;if(p.includes("#"))on=P.endsWith("/shop/")&&h==="#"+p.split("#")[1];else if(p==="/shop/")on=P.endsWith("/shop/")&&(!h||h==="#all");else if(p==="/")on=P==="/"||P.endsWith("/index.html")&&P.split("/").length<3;else on=P.startsWith(p);c.setAttribute("aria-pressed",on)})}
+window.addEventListener("hashchange",hl);
+document.addEventListener("DOMContentLoaded",()=>{hl();const u=document.getElementById("s-us");if(u){u.onclick=()=>setStore("us");document.getElementById("s-uk").onclick=()=>setStore("uk")}applyStore()});
 </script></body></html>
