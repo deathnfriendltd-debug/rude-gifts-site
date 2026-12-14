@@ -60,3 +60,11 @@ header.small img{width:96px;height:96px;mix-blend-mode:multiply}
 
 .band a.chip{text-decoration:none;color:var(--ink)}
 .band a.chip[aria-pressed=true]{color:#fff}
+
+.dd{position:relative;flex:0 0 auto}
+.dd summary{list-style:none;cursor:pointer}
+.dd summary::-webkit-details-marker{display:none}
+.ddm{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:6px;display:flex;flex-direction:column;min-width:240px;z-index:20}
+.ddm a{padding:9px 12px;text-decoration:none;font-weight:700;border-radius:8px;color:var(--ink)}
+.ddm a:hover{background:var(--lilac)}
+.chips{overflow:visible;flex-wrap:wrap;justify-content:center}

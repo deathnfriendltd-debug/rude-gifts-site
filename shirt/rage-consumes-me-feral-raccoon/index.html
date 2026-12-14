@@ -69,9 +69,17 @@ header.small img{width:96px;height:96px;mix-blend-mode:multiply}
 
 .band a.chip{text-decoration:none;color:var(--ink)}
 .band a.chip[aria-pressed=true]{color:#fff}
+
+.dd{position:relative;flex:0 0 auto}
+.dd summary{list-style:none;cursor:pointer}
+.dd summary::-webkit-details-marker{display:none}
+.ddm{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:6px;display:flex;flex-direction:column;min-width:240px;z-index:20}
+.ddm a{padding:9px 12px;text-decoration:none;font-weight:700;border-radius:8px;color:var(--ink)}
+.ddm a:hover{background:var(--lilac)}
+.chips{overflow:visible;flex-wrap:wrap;justify-content:center}
 </style></head><body>
 <header class="small"><a href="../../"><img src="../../logo.png" alt="Rude Gifts" width="132" height="132"></a></header>
-<div class="band"><div class="chips"><a href="../../" class="chip" data-p="/">Feed</a><a href="../../new/" class="chip" data-p="/new/">New Arrivals</a><a href="../../shop/" class="chip" data-p="/shop/">All</a><a href="../../shop/#rude" class="chip" data-p="/shop/#rude">Rude</a><a href="../../shop/#feral" class="chip" data-p="/shop/#feral">Feral</a><a href="../../shop/#absurd" class="chip" data-p="/shop/#absurd">Absurd</a><a href="../../shop/#puns" class="chip" data-p="/shop/#puns">Puns & Dad Jokes</a><a href="../../shop/#sarcastic" class="chip" data-p="/shop/#sarcastic">Sarcastic</a><a href="../../gifts/" class="chip" data-p="/gifts/">Gift Guides</a></div><div class="store">Shop on: <button id="s-us">Amazon.com</button><button id="s-uk">Amazon.co.uk</button></div></div>
+<div class="band"><div class="chips"><a href="../../#feed" class="chip" data-k="feed">Feed</a><a href="../../#all" class="chip" data-k="all">All</a><a href="../../#rude" class="chip" data-k="rude">Rude</a><a href="../../#feral" class="chip" data-k="feral">Feral</a><a href="../../#absurd" class="chip" data-k="absurd">Absurd</a><a href="../../#puns" class="chip" data-k="puns">Puns & Dad Jokes</a><a href="../../#sarcastic" class="chip" data-k="sarcastic">Sarcastic</a><a href="../../#adult" class="chip" data-k="adult">After Dark 18+</a><details class="dd"><summary class="chip">Gift Guides ▾</summary><div class="ddm"><a href="../../gifts/rude-christmas-gifts/">Rude Christmas Gifts</a><a href="../../gifts/funny-gifts-for-him/">Funny Rude Gifts For Him</a><a href="../../gifts/funny-cat-and-animal-gifts/">Funny Cat &amp; Animal Gifts</a><a href="../../gifts/feral-raccoon-gifts/">Feral Raccoon &amp; Opossum Gifts</a><a href="../../gifts/sweary-gifts/">Sweary Gifts</a><a href="../../gifts/bdsm-and-kinky-gifts/">BDSM &amp; Kinky Gifts</a></div></details></div><div class="store">Shop on: <button id="s-us">Amazon.com</button><button id="s-uk">Amazon.co.uk</button></div></div>
 <main class="one"><div class="shirt"><img src="../../img/007-B0HVPWHDT6.jpg" alt="Rage Consumes Me Feral Raccoon t-shirt" width="800" height="800">
 <div><p class="crumb"><a href="../../">Rude Gifts</a> · Feral</p><h1 class="t">Rage Consumes Me Feral Raccoon</h1>
 <p>Rage Consumes Me Feral Raccoon. A feral t-shirt from Rude Gifts, printed and shipped by Amazon.</p>
@@ -92,7 +100,6 @@ function applyStore(){
  document.querySelectorAll("[data-us]").forEach(a=>{const uk=a.dataset.uk;a.href=store==="uk"&&uk?"https://www.amazon.co.uk/dp/"+uk:"https://www.amazon.com/dp/"+a.dataset.us;
   const b=a.querySelector(".buy");if(b)b.textContent="Get it on Amazon"+(store==="uk"&&uk?" UK":"");});
  const u=document.getElementById("s-us"),k=document.getElementById("s-uk");if(u){u.setAttribute("aria-pressed",store==="us");k.setAttribute("aria-pressed",store==="uk")}}
-function hl(){const P=location.pathname,h=location.hash;document.querySelectorAll(".band .chip").forEach(c=>{const p=c.dataset.p;let on;if(p.includes("#"))on=P.endsWith("/shop/")&&h==="#"+p.split("#")[1];else if(p==="/shop/")on=P.endsWith("/shop/")&&(!h||h==="#all");else if(p==="/")on=P==="/"||P.endsWith("/index.html")&&P.split("/").length<3;else on=P.startsWith(p);c.setAttribute("aria-pressed",on)})}
-window.addEventListener("hashchange",hl);
-document.addEventListener("DOMContentLoaded",()=>{hl();const u=document.getElementById("s-us");if(u){u.onclick=()=>setStore("us");document.getElementById("s-uk").onclick=()=>setStore("uk")}applyStore()});
+function hl_old(){const P=location.pathname,h=location.hash;document.querySelectorAll(".band .chip").forEach(c=>{const p=c.dataset.p;let on;if(p.includes("#"))on=P.endsWith("/shop/")&&h==="#"+p.split("#")[1];else if(p==="/shop/")on=P.endsWith("/shop/")&&(!h||h==="#all");else if(p==="/")on=P==="/"||P.endsWith("/index.html")&&P.split("/").length<3;else on=P.startsWith(p);c.setAttribute("aria-pressed",on)})}
+document.addEventListener("DOMContentLoaded",()=>{const u=document.getElementById("s-us");if(u){u.onclick=()=>setStore("us");document.getElementById("s-uk").onclick=()=>setStore("uk")}applyStore()});
 </script></body></html>
