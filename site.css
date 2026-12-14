@@ -50,3 +50,10 @@ header.small img{width:96px;height:96px;mix-blend-mode:multiply}
 .band .store{justify-content:center}
 .guides a{color:#fff;opacity:.8}
 .card[hidden]{display:none}
+
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px 10px 14px}
+.tab{font-family:Unbounded,sans-serif;font-weight:700;font-size:13px;text-decoration:none;border:3px solid var(--ink);border-radius:999px;padding:8px 14px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.tab.on{background:var(--ink);color:#fff}
+.feed{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:935px;margin:0 auto}
+.feed img{width:100%;height:auto;display:block}
+.tile{display:block}

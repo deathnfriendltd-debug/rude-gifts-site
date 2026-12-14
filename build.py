@@ -49,6 +49,9 @@ function applyStore(){
 document.addEventListener("DOMContentLoaded",()=>{const u=document.getElementById("s-us");if(u){u.onclick=()=>setStore("us");document.getElementById("s-uk").onclick=()=>setStore("uk")}applyStore()});
 </script>"""
 
+NAV=[("","Feed"),("new/","New Arrivals"),("shop/","Shop All"),("gifts/","Gift Guides")]
+def nav(root, path):
+    return '<nav class="tabs">'+"".join(f'<a href="{root}{p}" class="tab{" on" if path=="/"+p else ""}">{n}</a>' for p,n in NAV)+'</nav>'
 def page(title, desc, body, path, root="", extra_head=""):
     canon = SITE + path
     return f"""<!DOCTYPE html>
@@ -56,10 +59,13 @@ def page(title, desc, body, path, root="", extra_head=""):
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{canon}"><meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{canon}">{extra_head}
+<meta name="p:domain_verify" content="63bdc487c3ec770fd10ba9ef3d0c6f3f"/>
+<script data-goatcounter="https://rudegifts.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="icon" href="{root}favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
 <header class="small"><a href="{root or './'}"><img src="{root}logo.png" alt="Rude Gifts" width="132" height="132"></a></header>
+{nav(root, path)}
 {body}
 <footer>© Rude Gifts. Shirts are printed and sold by Amazon. Prices and stock are on Amazon.<br>
 <a href="https://www.instagram.com/rudegifts.official/">Instagram</a> · <a href="https://www.pinterest.com/rudegiftsofficial/">Pinterest</a><br>
@@ -78,25 +84,24 @@ let cat="all";const chips=document.querySelectorAll(".chip");
 function filt(){chips.forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===cat));document.querySelectorAll("#all .card").forEach(c=>c.hidden=!(cat==="all"||c.dataset.c===cat))}
 chips.forEach(b=>b.onclick=()=>{cat=b.dataset.k;filt()});filt();
 </script>'''
-# ---- home
+# ---- home = FEED, plus New Arrivals, Shop All, Gift Guides index
 pub = [d for d in D if d["c"] != "adult"]
-chips = '<button class="chip" data-k="all">All</button>' + "".join(f'<button class="chip" data-k="{k}">{v}</button>' for k, v in CAT_NAMES.items())
-home_body = f"""
-<section class="hero"><h1>RUDE GIFTS</h1>
-<p class="tag">Funny shirts for people with no filter. Rude, feral, absurd and the odd terrible pun. Tap a shirt to get it on Amazon.</p>
+feed = [d for d in pub if d.get("posted")] or pub
+HERO = """<section class="hero"><h1>RUDE GIFTS</h1>
+<p class="tag">Funny shirts for people with no filter. Rude, feral, absurd and the odd terrible pun.</p>
 <div class="social"><a class="btn pink" href="https://www.instagram.com/rudegifts.official/" target="_blank" rel="noopener">Instagram @rudegifts.official</a>
-<a class="btn" href="https://www.pinterest.com/rudegiftsofficial/" target="_blank" rel="noopener">Pinterest</a></div></section>
-<main><h2 class="sec">New Arrivals</h2><div class="grid">{"".join(card(d,"") for d in pub[:NEW_N])}</div></main>
-<div class="band"><div class="chips" id="chips">{chips}</div>{STORE_BAR}</div>
-<main><h2 class="sec">All Shirts</h2><div class="grid" id="all">{"".join(card(d,"").replace('<div class="card">', f'<div class="card" data-c="{d["c"]}">',1) for d in pub)}</div>
-<h2 class="sec">Gift Guides</h2><div class="guidelist">{"".join(f'<a class="btn" href="gifts/{g[0]}/">{html.escape(g[1])}</a>' for g in GUIDES)}</div></main>
-"""
-home_body += FILTER_JS
-
-open("index.html", "w").write(page("Rude Gifts | Funny Rude T-Shirts For People With No Filter",
-    "Rude, feral and absurd funny t-shirts for people with no filter. Sweary slogans, feral raccoons, medieval frogs and dad jokes. New arrivals every week.",
-    home_body, "/", "", '<meta property="og:image" content="https://rude-gifts.com/logo.png">'))
-
+<a class="btn" href="https://www.pinterest.com/rudegiftsofficial/" target="_blank" rel="noopener">Pinterest</a></div></section>"""
+tiles = "".join(f'<a class="tile" href="shirt/{d["s"]}/"><img loading="lazy" src="{d["f"]}" alt="{html.escape(d["a"])}" width="640" height="640"></a>' for d in feed)
+open("index.html","w").write(page("Rude Gifts | Funny Rude T-Shirts For People With No Filter",
+    "Rude, feral and absurd funny t-shirts for people with no filter. Sweary slogans, feral raccoons, medieval frogs and dad jokes.",
+    HERO + f'<main><div class="feed">{tiles}</div></main>', "/", "", '<meta property="og:image" content="https://rude-gifts.com/logo.png">'))
+os.makedirs("new", exist_ok=True)
+open("new/index.html","w").write(page("New Arrivals | Rude Gifts","The newest funny rude t-shirts from Rude Gifts.",
+    f'<main><h1 class="t">New Arrivals</h1>{STORE_BAR}<div class="grid">{"".join(card(d,"../") for d in pub[:NEW_N])}</div></main>', "/new/", "../"))
+chips = '<button class="chip" data-k="all">All</button>' + "".join(f'<button class="chip" data-k="{k}">{v}</button>' for k, v in CAT_NAMES.items())
+os.makedirs("shop", exist_ok=True)
+open("shop/index.html","w").write(page("Shop All Funny Rude T-Shirts | Rude Gifts","Every Rude Gifts t-shirt: rude, feral, absurd, puns, dad jokes and sarcastic.",
+    f'<div class="band"><div class="chips" id="chips">{chips}</div>{STORE_BAR}</div><main><div class="grid" id="all">' + "".join(card(d,"../").replace('<div class="card">', f'<div class="card" data-c="{d["c"]}">',1) for d in pub) + '</div></main>' + FILTER_JS, "/shop/", "../"))
 # ---- shirt pages
 shutil.rmtree("shirt", ignore_errors=True); shutil.rmtree("gifts", ignore_errors=True)
 for d in D:
@@ -122,8 +127,11 @@ for gs, gt, gd, fn in GUIDES:
     extra = '<meta name="robots" content="noindex">' if gs == "bdsm-and-kinky-gifts" else ""
     open(f"gifts/{gs}/index.html", "w").write(page(f"{gt} | Rude Gifts", gd, body, f"/gifts/{gs}/", "../../", extra))
 
+os.makedirs("gifts", exist_ok=True)
+open("gifts/index.html","w").write(page("Gift Guides | Rude Gifts","Rude gift guides: Christmas, gifts for him, cats and animals, raccoons, sweary and more.",
+    '<main><h1 class="t">Gift Guides</h1><div class="guidelist">'+"".join(f'<a class="btn" href="{g[0]}/">{html.escape(g[1])}</a>' for g in GUIDES)+'</div></main>', "/gifts/", "../"))
 # ---- sitemap, robots
-urls = ["/"] + [f"/gifts/{g[0]}/" for g in GUIDES if g[0] != "bdsm-and-kinky-gifts"] + [f"/shirt/{d['s']}/" for d in D if d["c"] != "adult"]
+urls = ["/", "/new/", "/shop/", "/gifts/"] + [f"/gifts/{g[0]}/" for g in GUIDES if g[0] != "bdsm-and-kinky-gifts"] + [f"/shirt/{d['s']}/" for d in D if d["c"] != "adult"]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>\n")
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 print(len(D), "shirts,", len(GUIDES), "guides,", len(urls), "sitemap urls")
