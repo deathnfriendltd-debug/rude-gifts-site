@@ -140,5 +140,5 @@ open("gifts/index.html","w").write(page("Gift Guides | Rude Gifts","Rude gift gu
 # ---- sitemap, robots
 urls = ["/", "/gifts/"] + [f"/gifts/{g[0]}/" for g in GUIDES if g[0] != "bdsm-and-kinky-gifts"] + [f"/shirt/{d['s']}/" for d in D if d["c"] != "adult"]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>\n")
-open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /preview/\nSitemap: {SITE}/sitemap.xml\n")
+open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /design/\nSitemap: {SITE}/sitemap.xml\n")
 print(len(D), "shirts,", len(GUIDES), "guides,", len(urls), "sitemap urls")
