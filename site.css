@@ -70,3 +70,7 @@ header.small img{width:96px;height:96px;mix-blend-mode:multiply}
 .chips{overflow:visible;flex-wrap:wrap;justify-content:center}
 
 .feed[hidden],.grid[hidden],[hidden]{display:none!important}
+
+.cp{max-width:680px;margin:0 auto;padding:0 18px 40px}.cp p{line-height:1.55}.cp h2{font-family:Unbounded,sans-serif;font-size:20px;margin:28px 0 12px}
+.cpf{display:grid;gap:14px}.cpf label{display:grid;gap:6px;font-weight:700;font-size:14px}.cpf input,.cpf textarea{font:inherit;font-weight:400;padding:10px 12px;border:2px solid #111;border-radius:10px;background:#fff}
+.cpf .ck{grid-template-columns:auto 1fr;align-items:start;font-weight:400}.cpf .ck input{width:18px;height:18px;margin-top:2px}.cp .small{font-size:13px;opacity:.8}

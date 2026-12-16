@@ -56,7 +56,8 @@ def nav(root, path):
     home = root if root else ""
     chips="".join(f'<a href="{home}#{k}" class="chip" data-k="{k}">{n}</a>' for k,n in BAR)
     dd='<details class="dd"><summary class="chip">Gift Guides ▾</summary><div class="ddm">'+"".join(f'<a href="{root}gifts/{g[0]}/">{html.escape(g[1])}</a>' for g in GUIDES)+'</div></details>'
-    return f'<div class="band"><div class="chips">{chips}{dd}</div>{STORE_BAR}</div>'
+    cp=f'<a href="{root}copyright/" class="chip">Copyright</a>'
+    return f'<div class="band"><div class="chips">{chips}{dd}{cp}</div>{STORE_BAR}</div>'
 def page(title, desc, body, path, root="", extra_head="", top=""):
     canon = SITE + path
     return f"""<!DOCTYPE html>
@@ -137,8 +138,29 @@ for gs, gt, gd, fn in GUIDES:
 os.makedirs("gifts", exist_ok=True)
 open("gifts/index.html","w").write(page("Gift Guides | Rude Gifts","Rude gift guides: Christmas, gifts for him, cats and animals, raccoons, sweary and more.",
     '<main><h1 class="t">Gift Guides</h1><div class="guidelist">'+"".join(f'<a class="btn" href="{g[0]}/">{html.escape(g[1])}</a>' for g in GUIDES)+'</div></main>', "/gifts/", "../"))
+# ---- copyright page
+COPYRIGHT_EMAIL = "copyright@rude-gifts.com"
+os.makedirs("copyright", exist_ok=True)
+CP_BODY = f'''<main class="cp"><h1 class="t">Copyright</h1>
+<p>We make original designs, but if you think one of our shirts uses your artwork, words or trademark without permission, tell us first. We will look at it straight away and take the design down while we check.</p>
+<h2>Report a design</h2>
+<form id="cpf" class="cpf">
+<label>Your name<input name="name" required></label>
+<label>Your email<input name="email" type="email" required></label>
+<label>Company you act for (if any)<input name="company"></label>
+<label>Our design: link to the shirt on this site or on Amazon<input name="ours" required></label>
+<label>Your work: link or description of what you own<textarea name="theirs" rows="4" required></textarea></label>
+<label>Anything else we should know<textarea name="notes" rows="3"></textarea></label>
+<label class="ck"><input type="checkbox" name="own" required> I own this work or am allowed to act for the owner, and the information above is accurate.</label>
+<button class="btn" type="submit">Send report</button>
+</form>
+<p class="small">The button opens your email app with the report filled in. If it does not, email <a href="mailto:{COPYRIGHT_EMAIL}">{COPYRIGHT_EMAIL}</a> with the same details.</p>
+<p class="small">Reporting to us first is optional and does not affect any of your rights, including reporting to Amazon.</p>
+</main>
+<script>document.getElementById("cpf").addEventListener("submit",function(e){{e.preventDefault();var f=e.target,b="";["name","email","company","ours","theirs","notes"].forEach(function(k){{b+=k.toUpperCase()+": "+(f[k].value||"-")+"\\n\\n"}});b+="OWNER CONFIRMED: yes";location.href="mailto:{COPYRIGHT_EMAIL}?subject="+encodeURIComponent("Copyright report: "+f.ours.value)+"&body="+encodeURIComponent(b)}});</script>'''
+open("copyright/index.html","w").write(page("Copyright | Rude Gifts","Report a copyright or trademark concern about a Rude Gifts design. We take designs down quickly while we check.",CP_BODY,"/copyright/","../"))
 # ---- sitemap, robots
-urls = ["/", "/gifts/"] + [f"/gifts/{g[0]}/" for g in GUIDES if g[0] != "bdsm-and-kinky-gifts"] + [f"/shirt/{d['s']}/" for d in D if d["c"] != "adult"]
+urls = ["/", "/gifts/", "/copyright/"] + [f"/gifts/{g[0]}/" for g in GUIDES if g[0] != "bdsm-and-kinky-gifts"] + [f"/shirt/{d['s']}/" for d in D if d["c"] != "adult"]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>\n")
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /design/\nSitemap: {SITE}/sitemap.xml\n")
 print(len(D), "shirts,", len(GUIDES), "guides,", len(urls), "sitemap urls")
