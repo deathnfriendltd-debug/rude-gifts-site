@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded",()=>{const u=document.getElementByI
 </script>"""
 
 STORE_BAR = '<div class="store">Shop on: <button id="s-us">Amazon.com</button><button id="s-uk">Amazon.co.uk</button></div>'
-BAR=[("feed","Feed"),("all","All"),("rude","Rude"),("feral","Feral"),("absurd","Absurd"),("puns","Puns & Dad Jokes"),("sarcastic","Sarcastic"),("adult","After Dark 18+")]
+BAR=[("feed","Feed"),("all","All"),("rude","Rude"),("feral","Feral"),("absurd","Absurd"),("puns","Puns & Dad Jokes"),("sarcastic","Sarcastic"),("frog","Ye Olde Frog"),("adult","After Dark 18+")]
 def nav(root, path):
     home = root if root else ""
     chips="".join(f'<a href="{home}#{k}" class="chip" data-k="{k}">{n}</a>' for k,n in BAR)
@@ -96,12 +96,12 @@ HERO = """<section class="hero"><h1>RUDE GIFTS</h1>
 <div class="social"><a class="btn pink" href="https://www.instagram.com/rudegifts.official/" target="_blank" rel="noopener">Instagram @rudegifts.official</a>
 <a class="btn" href="https://www.pinterest.com/rudegiftsofficial/" target="_blank" rel="noopener">Pinterest</a></div></section>"""
 tiles = "".join(f'<a class="tile" href="shirt/{d["s"]}/"><img loading="lazy" src="{d["f"]}" alt="{html.escape(d["a"])}" width="640" height="640"></a>' for d in feed)
-cards = "".join(f'<a class="card" data-c="{d["c"]}" data-us="{d["us"]}" data-uk="{d.get("uk","")}" href="{amazon(d)}" target="_blank" rel="noopener nofollow"><img loading="lazy" src="{d["i"]}" alt="{html.escape(d["a"])} t-shirt" width="800" height="800"><div class="body"><h2>{html.escape(d["t"])}</h2><span class="buy">Get it on Amazon</span></div></a>' for d in D)
+cards = "".join(f'<a class="card" data-c="{d["c"]}" data-frog="{1 if "frog" in (d["a"]+" "+d["t"]).lower() else 0}" data-us="{d["us"]}" data-uk="{d.get("uk","")}" href="{amazon(d)}" target="_blank" rel="noopener nofollow"><img loading="lazy" src="{d["i"]}" alt="{html.escape(d["a"])} t-shirt" width="800" height="800"><div class="body"><h2>{html.escape(d["t"])}</h2><span class="buy">Get it on Amazon</span></div></a>' for d in D)
 HOME_JS = """<script>
 function show(){const k=(location.hash||"#all").slice(1);
  document.getElementById("feed").hidden=k!=="feed";document.getElementById("all").hidden=k==="feed";
  document.getElementById("adultnote").hidden=k!=="adult";
- document.querySelectorAll("#all .card").forEach(c=>{const x=c.dataset.c;c.hidden=k==="adult"?x!=="adult":(x==="adult"||!(k==="all"||x===k))});
+ document.querySelectorAll("#all .card").forEach(c=>{const x=c.dataset.c;c.hidden=k==="adult"?x!=="adult":(x==="adult"||!(k==="all"||x===k||(k==="frog"&&c.dataset.frog==="1")))});
  document.querySelectorAll(".band a.chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k));}
 window.addEventListener("hashchange",show);show();
 </script>"""
