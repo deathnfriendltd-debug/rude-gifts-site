@@ -128,8 +128,9 @@ for d in D:
 <p>{html.escape(d['a'])}. A {html.escape(cat.lower())} t-shirt from Rude Gifts, printed and shipped by Amazon.</p>
 <a class="btn pink" data-us="{d['us']}" data-uk="{d.get('uk','')}" href="{amazon(d)}" target="_blank" rel="noopener nofollow"><span class="buy">Get it on Amazon</span></a>
 </div></div>
+<div class="artwrap"><img loading="lazy" src="../../art/{d['us']}.jpg" alt="{html.escape(d['t'])} design" width="1080" height="1080"></div>
 <h2 class="sec">More like this</h2><div class="grid">{"".join(card(x,"../../") for x in rel)}</div></main>"""
-    img = f'<meta property="og:image" content="{SITE}/{d["i"]}">' + ('<meta name="robots" content="noindex">' if d["c"] == "adult" else "")
+    img = f'<meta property="og:image" content="{SITE}/{d["i"]}"><meta property="og:image" content="{SITE}/art/{d["us"]}.jpg">' + ('<meta name="robots" content="noindex">' if d["c"] == "adult" else "")
     open(f"shirt/{d['s']}/index.html", "w").write(page(f"{d['t']} T-Shirt | Rude Gifts", f"{d['a']} funny t-shirt. Get it on Amazon.", body, f"/shirt/{d['s']}/", "../../", img))
 
 # ---- gift guides
