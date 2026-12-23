@@ -5,6 +5,7 @@ Run: python3 build.py   (then commit and push)."""
 import json, re, os, html, shutil
 SITE = "https://rude-gifts.com"
 D = json.load(open("designs.json"))
+D = [d for d in D if d.get("c") != "adult"]  # Will 23 Dec: no BDSM / After Dark on the site
 NEW_N = 12  # designs.json is newest first
 
 def slug(s):
@@ -28,8 +29,15 @@ GUIDES = [
     ("funny-cat-and-animal-gifts", "Funny Cat & Animal Gifts", "Feral raccoons, dramatic opossums, rude cats, pugs and medieval frogs.", KW(r"cat|raccoon|opossum|possum|pug|frog|goose|fox|wolf|bull|skunk|pig|bulldog|puffin|goat|seal|owl|parrot|dachshund|flamingo")),
     ("feral-raccoon-gifts", "Feral Raccoon & Opossum Gifts", "Trash pandas and opossums with chaotic energy.", KW(r"raccoon|opossum|possum")),
     ("sweary-gifts", "Sweary Gifts", "T-shirts that say what everyone else is thinking, with feeling.", KW(r"fuck|f\*ck|shit|asshole|piss|feck|bastard|merde|nique")),
-    ("bdsm-and-kinky-gifts", "BDSM & Kinky Gifts", "Adult t-shirts for the kinky. 18+ only.", lambda d: d["c"] == "adult"),
 ]
+
+INTRO = {
+ "rude-christmas-gifts": "Christmas jumpers are for people who like their relatives. These are for everyone else. Rude Santas, grumpy trees and festive swearing for the Secret Santa, the office party or the family member who already knows what you think of them. Every shirt is sold on Amazon.",
+ "funny-gifts-for-him": "Funny shirts for the dads, husbands, brothers and mates who are impossible to buy for. Barbecue bosses, grumpy old men, fishing jokes and the kind of puns that make the whole room groan. Pick one that sounds like him, order it on Amazon, and let him wear it to the next family do on purpose.",
+ "funny-cat-and-animal-gifts": "Animals behaving badly, which is to say animals behaving normally. Feral raccoons, dramatic opossums, cats with opinions, medieval frogs and the odd goose with a grudge. For animal lovers with a dark streak and anyone who sees their own personality in a trash panda.",
+ "feral-raccoon-gifts": "For people who identify as a raccoon at three in the morning. Trash pandas, opossums and other gremlins with chaotic energy, rage and no plans to improve. Good for raccoon lovers, night owls and anyone whose spirit animal lives in a bin.",
+ "sweary-gifts": "Some things only sound right with a swear word in them. These shirts say what everyone else is thinking, loudly and with feeling. For the friend who swears like a sailor, the colleague who has had enough, and anyone who believes a well placed word is a form of art. Adults only, obviously.",
+}
 
 def amazon(d, uk=False):
     return f"https://www.amazon.co.uk/dp/{d['uk']}" if uk and d.get("uk") else f"https://www.amazon.com/dp/{d['us']}"
@@ -51,7 +59,7 @@ document.addEventListener("DOMContentLoaded",()=>{const u=document.getElementByI
 </script>"""
 
 STORE_BAR = '<div class="store">Shop on: <button id="s-us">Amazon.com</button><button id="s-uk">Amazon.co.uk</button></div>'
-BAR=[("feed","Feed"),("all","All"),("rude","Rude"),("feral","Feral"),("absurd","Absurd"),("puns","Puns & Dad Jokes"),("sarcastic","Sarcastic"),("frog","Ye Olde Frog"),("adult","After Dark 18+")]
+BAR=[("feed","Feed"),("all","All"),("rude","Rude"),("feral","Feral"),("absurd","Absurd"),("puns","Puns & Dad Jokes"),("sarcastic","Sarcastic"),("frog","Ye Olde Frog")]
 def nav(root, path):
     home = root if root else ""
     chips="".join(f'<a href="{home}#{k}" class="chip" data-k="{k}">{n}</a>' for k,n in BAR)
@@ -100,12 +108,11 @@ cards = "".join(f'<a class="card" data-c="{d["c"]}" data-frog="{1 if "frog" in (
 HOME_JS = """<script>
 function show(){const k=(location.hash||"#all").slice(1);
  document.getElementById("feed").hidden=k!=="feed";document.getElementById("all").hidden=k==="feed";
- document.getElementById("adultnote").hidden=k!=="adult";
- document.querySelectorAll("#all .card").forEach(c=>{const x=c.dataset.c;c.hidden=k==="adult"?x!=="adult":(x==="adult"||!(k==="all"||x===k||(k==="frog"&&c.dataset.frog==="1")))});
+ document.querySelectorAll("#all .card").forEach(c=>{const x=c.dataset.c;c.hidden=!(k==="all"||x===k||(k==="frog"&&c.dataset.frog==="1"))});
  document.querySelectorAll(".band a.chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k));}
 window.addEventListener("hashchange",show);show();
 </script>"""
-body = f'<main><div class="warn" id="adultnote" hidden>After Dark: adult designs. 18+ only.</div><div class="feed" id="feed" hidden>{tiles}</div><div class="grid" id="all">{cards}</div></main>' + HOME_JS
+body = f'<main><div class="feed" id="feed" hidden>{tiles}</div><div class="grid" id="all">{cards}</div></main>' + HOME_JS
 open("index.html","w").write(page("Rude Gifts | Funny Rude T-Shirts For People With No Filter",
     "Rude, feral and absurd funny t-shirts for people with no filter. Sweary slogans, feral raccoons, medieval frogs and dad jokes.",
     body, "/", "", '<meta property="og:image" content="https://rude-gifts.com/logo.png">', HERO))
@@ -130,13 +137,13 @@ for gs, gt, gd, fn in GUIDES:
     items = [d for d in D if fn(d) and (d["c"] != "adult" or gs == "bdsm-and-kinky-gifts")]
     os.makedirs(f"gifts/{gs}", exist_ok=True)
     warn = '<div class="warn">Adult designs. 18+ only.</div>' if gs == "bdsm-and-kinky-gifts" else ""
-    body = f"""<main><p class="crumb"><a href="../../">Rude Gifts</a> · Gift Guides</p><h1 class="t">{html.escape(gt)}</h1><p class="tag">{html.escape(gd)}</p>{warn}
+    body = f"""<main><p class="crumb"><a href="../../">Rude Gifts</a> · Gift Guides</p><h1 class="t">{html.escape(gt)}</h1><p class="tag">{html.escape(gd)}</p><p class="intro">{html.escape(INTRO.get(gs,""))}</p>{warn}
 <div class="grid">{"".join(card(d,"../../") for d in items)}</div></main>"""
     extra = '<meta name="robots" content="noindex">' if gs == "bdsm-and-kinky-gifts" else ""
     open(f"gifts/{gs}/index.html", "w").write(page(f"{gt} | Rude Gifts", gd, body, f"/gifts/{gs}/", "../../", extra))
 
 os.makedirs("gifts", exist_ok=True)
-open("gifts/index.html","w").write(page("Gift Guides | Rude Gifts","Rude gift guides: Christmas, gifts for him, cats and animals, raccoons, sweary and more.",
+open("gifts/index.html","w").write(page("Gift Guides | Rude Gifts","Rude gift guides: Christmas, gifts for him, cats and animals, raccoons and sweary shirts.",
     '<main><h1 class="t">Gift Guides</h1><div class="guidelist">'+"".join(f'<a class="btn" href="{g[0]}/">{html.escape(g[1])}</a>' for g in GUIDES)+'</div></main>', "/gifts/", "../"))
 # ---- copyright page
 COPYRIGHT_EMAIL = "copyright@rude-gifts.com"
