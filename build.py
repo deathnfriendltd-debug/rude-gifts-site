@@ -172,5 +172,5 @@ urls = ["/", "/gifts/", "/copyright/"] + [f"/gifts/{g[0]}/" for g in GUIDES if g
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>\n")
 PINSAFE = set(json.load(open("pinsafe.json"))) if os.path.exists("pinsafe.json") else set()
 open("pins.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}/shirt/{d['s']}/</loc></url>" for d in D if d["us"] in PINSAFE) + "</urlset>\n")
-open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /design/\nSitemap: {SITE}/sitemap.xml\n")
+open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /design/\nDisallow: /tools/\nSitemap: {SITE}/sitemap.xml\n")
 print(len(D), "shirts,", len(GUIDES), "guides,", len(urls), "sitemap urls")

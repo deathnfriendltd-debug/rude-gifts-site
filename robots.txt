@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /preview/
 Disallow: /design/
+Disallow: /tools/
 Sitemap: https://rude-gifts.com/sitemap.xml
