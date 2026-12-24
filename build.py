@@ -143,6 +143,21 @@ for gs, gt, gd, fn in GUIDES:
     extra = '<meta name="robots" content="noindex">' if gs == "bdsm-and-kinky-gifts" else ""
     open(f"gifts/{gs}/index.html", "w").write(page(f"{gt} | Rude Gifts", gd, body, f"/gifts/{gs}/", "../../", extra))
 
+# ---- brand pages (Will 24 Dec: one page per Amazon brand, for that brand's Instagram/Pinterest bio link)
+# A design belongs to a brand page when its designs.json entry has "b" (copied from the sheet's Brand column).
+BRAND_PAGES = [
+    ("petty-spiteful", "Petty Spiteful", "PETTY SPITEFUL",
+     "Mean little shirts for people who hold grudges recreationally.",
+     "Deadpan rats, sulking raccoons, sassy snacks in heels and punks with attitude. Petty Spiteful is for people who are polite to your face and petty everywhere else. Tap a shirt to get it on Amazon."),
+]
+for bs, bname, bhead, btag, bintro in BRAND_PAGES:
+    items = [d for d in D if d.get("b") == bname]
+    shutil.rmtree(bs, ignore_errors=True); os.makedirs(bs, exist_ok=True)
+    top = f'<section class="hero"><h1>{html.escape(bhead)}</h1><p class="tag">{html.escape(btag)}</p></section>'
+    body = f'<main><p class="intro">{html.escape(bintro)}</p><div class="grid">{"".join(card(d,"../") for d in items)}</div></main>'
+    open(f"{bs}/index.html", "w").write(page(f"{bname} | Funny Petty T-Shirts | Rude Gifts", f"{bname}: {btag}", body, f"/{bs}/", "../", "", top))
+    print(bname, len(items), "shirts")
+
 os.makedirs("gifts", exist_ok=True)
 open("gifts/index.html","w").write(page("Gift Guides | Rude Gifts","Rude gift guides: Christmas, gifts for him, cats and animals, raccoons and sweary shirts.",
     '<main><h1 class="t">Gift Guides</h1><div class="guidelist">'+"".join(f'<a class="btn" href="{g[0]}/">{html.escape(g[1])}</a>' for g in GUIDES)+'</div></main>', "/gifts/", "../"))
@@ -168,7 +183,7 @@ CP_BODY = f'''<main class="cp"><h1 class="t">Copyright</h1>
 <script>document.getElementById("cpf").addEventListener("submit",function(e){{e.preventDefault();var f=e.target,b="";["name","email","company","ours","theirs","notes"].forEach(function(k){{b+=k.toUpperCase()+": "+(f[k].value||"-")+"\\n\\n"}});b+="OWNER CONFIRMED: yes";location.href="mailto:{COPYRIGHT_EMAIL}?subject="+encodeURIComponent("Copyright report: "+f.ours.value)+"&body="+encodeURIComponent(b)}});</script>'''
 open("copyright/index.html","w").write(page("Copyright | Rude Gifts","Report a copyright or trademark concern about a Rude Gifts design. We take designs down quickly while we check.",CP_BODY,"/copyright/","../"))
 # ---- sitemap, robots
-urls = ["/", "/gifts/", "/copyright/"] + [f"/gifts/{g[0]}/" for g in GUIDES if g[0] != "bdsm-and-kinky-gifts"] + [f"/shirt/{d['s']}/" for d in D if d["c"] != "adult"]
+urls = ["/", "/gifts/", "/copyright/"] + [f"/{b[0]}/" for b in BRAND_PAGES] + [f"/gifts/{g[0]}/" for g in GUIDES if g[0] != "bdsm-and-kinky-gifts"] + [f"/shirt/{d['s']}/" for d in D if d["c"] != "adult"]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>\n")
 PINSAFE = set(json.load(open("pinsafe.json"))) if os.path.exists("pinsafe.json") else set()
 open("pins.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}/shirt/{d['s']}/</loc></url>" for d in D if d["us"] in PINSAFE) + "</urlset>\n")
