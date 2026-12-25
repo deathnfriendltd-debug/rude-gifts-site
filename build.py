@@ -64,7 +64,7 @@ def nav(root, path):
     home = root if root else ""
     chips="".join(f'<a href="{home}#{k}" class="chip" data-k="{k}">{n}</a>' for k,n in BAR)
     dd='<details class="dd"><summary class="chip">Gift Guides ▾</summary><div class="ddm">'+"".join(f'<a href="{root}gifts/{g[0]}/">{html.escape(g[1])}</a>' for g in GUIDES)+'</div></details>'
-    cp=f'<a href="{root}copyright/" class="chip">Copyright</a>'
+    cp=f'<a href="{root}copyright/" class="chip cpc">Copyright</a>'
     return f'<div class="band"><div class="chips">{chips}{dd}{cp}</div>{STORE_BAR}</div>'
 def page(title, desc, body, path, root="", extra_head="", top=""):
     canon = SITE + path
