@@ -98,17 +98,18 @@ window.addEventListener("hashchange",filt);filt();
 </script>'''
 # ---- home: single page (Will 14 Dec): Feed tab first, All default, After Dark 18+, Gift Guides dropdown
 pub = [d for d in D if d["c"] != "adult"]
-feed = [d for d in pub if d.get("posted")] or pub
+HOMEOK = lambda d: d.get("home", True)  # Will 24 Dec: unticked Petty Spiteful designs show only under the Petty Spiteful chip, brand page and own shirt page
+feed = [d for d in pub if d.get("posted") and HOMEOK(d)] or [d for d in pub if HOMEOK(d)]
 HERO = """<section class="hero"><h1>RUDE GIFTS</h1>
 <p class="tag">Funny shirts for people with no filter. Rude, feral, absurd and the odd terrible pun. Tap a shirt to get it on Amazon.</p>
 <div class="social"><a class="btn pink" href="https://www.instagram.com/rudegifts.official/" target="_blank" rel="noopener">Instagram</a>
 <a class="btn" href="https://www.pinterest.com/rudegiftsofficial/" target="_blank" rel="noopener">Pinterest</a></div></section>"""
 tiles = "".join(f'<a class="tile" href="shirt/{d["s"]}/"><img loading="lazy" src="{d["f"]}" alt="{html.escape(d["a"])}" width="640" height="640"></a>' for d in feed)
-cards = "".join(f'<a class="card" data-c="{d["c"]}" data-frog="{1 if "frog" in (d["a"]+" "+d["t"]).lower() else 0}" data-petty="{1 if d.get("b")=="Petty Spiteful" else 0}" data-us="{d["us"]}" data-uk="{d.get("uk","")}" href="{amazon(d)}" target="_blank" rel="noopener nofollow"><img loading="lazy" src="{d["i"]}" alt="{html.escape(d["a"])} t-shirt" width="800" height="800"><div class="body"><h2>{html.escape(d["t"])}</h2><span class="buy">Get it on Amazon</span></div></a>' for d in D)
+cards = "".join(f'<a class="card" data-c="{d["c"]}" data-frog="{1 if "frog" in (d["a"]+" "+d["t"]).lower() else 0}" data-petty="{1 if d.get("b")=="Petty Spiteful" else 0}" data-h="{1 if HOMEOK(d) else 0}" data-us="{d["us"]}" data-uk="{d.get("uk","")}" href="{amazon(d)}" target="_blank" rel="noopener nofollow"><img loading="lazy" src="{d["i"]}" alt="{html.escape(d["a"])} t-shirt" width="800" height="800"><div class="body"><h2>{html.escape(d["t"])}</h2><span class="buy">Get it on Amazon</span></div></a>' for d in D)
 HOME_JS = """<script>
 function show(){const k=(location.hash||"#all").slice(1);
  document.getElementById("feed").hidden=k!=="feed";document.getElementById("all").hidden=k==="feed";
- document.querySelectorAll("#all .card").forEach(c=>{const x=c.dataset.c;c.hidden=!(k==="all"||x===k||(k==="frog"&&c.dataset.frog==="1")||(k==="petty"&&c.dataset.petty==="1"))});
+ document.querySelectorAll("#all .card").forEach(c=>{const x=c.dataset.c;c.hidden=!((k==="petty"&&c.dataset.petty==="1")||(c.dataset.h==="1"&&(k==="all"||x===k||(k==="frog"&&c.dataset.frog==="1"))))});
  document.querySelectorAll(".band a.chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k));}
 window.addEventListener("hashchange",show);show();
 </script>"""
@@ -122,7 +123,7 @@ shutil.rmtree("shirt", ignore_errors=True); shutil.rmtree("gifts", ignore_errors
 for d in D:
     os.makedirs(f"shirt/{d['s']}", exist_ok=True)
     cat = "BDSM & Kinky (18+)" if d["c"] == "adult" else CAT_NAMES[d["c"]]
-    rel = [x for x in D if x["c"] == d["c"] and x is not d][:4]
+    rel = [x for x in D if x["c"] == d["c"] and x is not d and HOMEOK(x)][:4]
     body = f"""<main class="one"><div class="shirt"><img src="../../{d['i']}" alt="{html.escape(d['a'])} t-shirt" width="800" height="800">
 <div><p class="crumb"><a href="../../">Rude Gifts</a> · {html.escape(cat)}</p><h1 class="t">{html.escape(d['t'])}</h1>
 <p>{html.escape(d['a'])}. A {html.escape(cat.lower())} t-shirt from Rude Gifts, printed and shipped by Amazon.</p>
@@ -135,7 +136,7 @@ for d in D:
 
 # ---- gift guides
 for gs, gt, gd, fn in GUIDES:
-    items = [d for d in D if fn(d) and (d["c"] != "adult" or gs == "bdsm-and-kinky-gifts")]
+    items = [d for d in D if fn(d) and HOMEOK(d) and (d["c"] != "adult" or gs == "bdsm-and-kinky-gifts")]
     os.makedirs(f"gifts/{gs}", exist_ok=True)
     warn = '<div class="warn">Adult designs. 18+ only.</div>' if gs == "bdsm-and-kinky-gifts" else ""
     body = f"""<main><p class="crumb"><a href="../../">Rude Gifts</a> · Gift Guides</p><h1 class="t">{html.escape(gt)}</h1><p class="tag">{html.escape(gd)}</p><p class="intro">{html.escape(INTRO.get(gs,""))}</p>{warn}
@@ -186,6 +187,6 @@ open("copyright/index.html","w").write(page("Copyright | Rude Gifts","Report a c
 urls = ["/", "/gifts/", "/copyright/"] + [f"/{b[0]}/" for b in BRAND_PAGES] + [f"/gifts/{g[0]}/" for g in GUIDES if g[0] != "bdsm-and-kinky-gifts"] + [f"/shirt/{d['s']}/" for d in D if d["c"] != "adult"]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>\n")
 PINSAFE = set(json.load(open("pinsafe.json"))) if os.path.exists("pinsafe.json") else set()
-open("pins.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}/shirt/{d['s']}/</loc></url>" for d in D if d["us"] in PINSAFE) + "</urlset>\n")
+open("pins.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}/shirt/{d['s']}/</loc></url>" for d in D if d["us"] in PINSAFE and HOMEOK(d)) + "</urlset>\n")
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /design/\nDisallow: /tools/\nSitemap: {SITE}/sitemap.xml\n")
 print(len(D), "shirts,", len(GUIDES), "guides,", len(urls), "sitemap urls")
