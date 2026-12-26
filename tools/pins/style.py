@@ -75,14 +75,14 @@ def pinC(dz,out,mode,seed):
     ban=ban.rotate(rnd.uniform(-4,4),resample=Image.BICUBIC,center=(W/2,(by0+by1)/2))
     im.paste(ban,(0,10),ban)
     d=ImageDraw.Draw(im); ticks(d,rnd,[(bx0-20,by1+40,135),(bx1+20,by0+20,-45)])
-    fs=ImageFont.truetype(F,38); t='rude-gifts.com'
+    fs=ImageFont.truetype(F,38); t=os.environ.get('PIN_DOMAIN','rude-gifts.com')
     d.text(((W-d.textlength(t,font=fs))/2,H-62),t,font=fs,fill='white')
     im.save(out,quality=88)
 def pinD(dz,out,mode):  # no text
     if mode=='art':
         a=Image.open(R+'art/'+dz['us']+'.jpg').convert('RGB'); bg=a.getpixel((5,5))
         im=Image.new('RGB',(W,H),bg); im.paste(a.resize((1000,1000)),(0,230))
-        d=ImageDraw.Draw(im); fs=ImageFont.truetype(F,38); t='rude-gifts.com'
+        d=ImageDraw.Draw(im); fs=ImageFont.truetype(F,38); t=os.environ.get('PIN_DOMAIN','rude-gifts.com')
         d.text(((W-d.textlength(t,font=fs))/2,H-80),t,font=fs,fill=PINK)
     else:
         a=Image.open(R+dz['i']).convert('RGB')

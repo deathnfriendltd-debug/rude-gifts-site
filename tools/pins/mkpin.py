@@ -28,7 +28,7 @@ def head(d,img,text,top,maxh,col):
 def foot(d,bg):
     d.rectangle([0,H-130,W,H],fill=PINK)
     f=ImageFont.truetype(F,52)
-    t="SHOP IT ON AMAZON  ·  RUDE-GIFTS.COM"
+    t="SHOP IT ON AMAZON  ·  "+os.environ.get("PIN_DOMAIN","rude-gifts.com").upper()
     d.text(((W-d.textlength(t,font=f))/2,H-102),t,font=f,fill=(255,255,255))
 def pinA(dz,out):
     im=Image.new('RGB',(W,H),(255,245,220)); d=ImageDraw.Draw(im)
